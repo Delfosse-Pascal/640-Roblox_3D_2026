@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Galerie Pascal Ultra AUTO</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #111;
+    color: #fff;
+    text-align: center;
+}
+
+.menu {
+    padding: 20px;
+}
+.menu button {
+    padding: 10px 15px;
+    margin: 5px;
+    border: none;
+    background: #444;
+    color: #fff;
+    cursor: pointer;
+}
+.menu button:hover {
+    background: #777;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    padding: 10px;
+}
+
+.item img {
+    width: 100%;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+.item img:hover {
+    transform: scale(1.05);
+}
+
+.lightbox {
+    display: none;
+    position: fixed;
+    top:0; left:0;
+    width:100%;
+    height:100%;
+    background: rgba(0,0,0,0.95);
+    justify-content: center;
+    align-items: center;
+}
+
+.lightbox img {
+    max-width: 90%;
+    max-height: 90%;
+}
+
+.lightbox.active {
+    display: flex;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>Galerie AUTO</h1>
+
+<div class="menu" id="menu"></div>
+<div class="gallery" id="gallery"></div>
+
+<div class="lightbox" id="lightbox">
+    <a href="https://lestoilesdepascal.be" target="_blank">
+        <img id="lightbox-img">
+    </a>
+</div>
+
+<script>
+
+// CONFIG
+const totalTiroirs = 20; // adapte seulement ici
+const batchSize = 20;
+
+// VARIABLES
+let dossiers = {};
+let allImages = [];
+let currentFilter = "all";
+let loaded = 0;
+
+let currentImages = [];
+let currentIndex = 0;
+
+const gallery = document.getElementById("gallery");
+const menu = document.getElementById("menu");
+
+// MENU
+let btnAll = document.createElement("button");
+btnAll.innerText = "Tout";
+btnAll.onclick = () => filter("all");
+menu.appendChild(btnAll);
+
+// GENERER TIROIRS
+for (let t = 1; t <= totalTiroirs; t++) {
+    let num = String(t).padStart(2, '0');
+    let path = "tiroir" + num;
+
+    dossiers[path] = [];
+    createButton("Tiroir " + t, path);
+
+    scanTiroir(path);
+}
+
+// BOUTON
+function createButton(label, path) {
+    let btn = document.createElement("button");
+    btn.innerText = label;
+    btn.onclick = () => filter(path);
+    menu.appendChild(btn);
+}
+
+// SCAN AUTOMATIQUE
+function scanTiroir(path) {
+
+    let i = 1;
+
+    function testNext() {
+
+        let num = String(i).padStart(3, '0');
+        let imgPath = path + "/" + num + ".webp";
+
+        let img = new Image();
+
+        img.onload = () => {
+            dossiers[path].push(imgPath);
+            allImages.push({ src: imgPath, cat: path });
+
+            i++;
+            testNext(); // continue
+        };
+
+        img.onerror = () => {
+            // STOP dès première erreur
+            renderGallery();
+        };
+
+        img.src = imgPath;
+    }
+
+    testNext();
+}
+
+// GALERIE
+function loadFilteredBatch() {
+
+    let filtered = allImages.filter(img =>
+        currentFilter === "all" || img.cat === currentFilter
+    );
+
+    let slice = filtered.slice(loaded, loaded + batchSize);
+
+    slice.forEach(imgData => {
+
+        let div = document.createElement("div");
+        div.className = "item";
+
+        let img = document.createElement("img");
+        img.src = imgData.src;
+        img.loading = "lazy";
+
+        img.onclick = () => openLightbox(filtered, imgData.src);
+
+        div.appendChild(img);
+        gallery.appendChild(div);
+    });
+
+    loaded += batchSize;
+}
+
+// RENDER
+function renderGallery() {
+    gallery.innerHTML = "";
+    loaded = 0;
+    loadFilteredBatch();
+}
+
+// FILTRE
+function filter(cat) {
+    currentFilter = cat;
+    renderGallery();
+}
+
+// SCROLL
+window.addEventListener("scroll", () => {
+    if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 200) {
+        loadFilteredBatch();
+    }
+});
+
+// LIGHTBOX
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightbox-img");
+
+function openLightbox(filteredList, src) {
+    currentImages = filteredList.map(i => i.src);
+    currentIndex = currentImages.indexOf(src);
+
+    lightbox.classList.add("active");
+    lightboxImg.src = src;
+}
+
+document.addEventListener("keydown", (e) => {
+
+    if (!lightbox.classList.contains("active")) return;
+
+    if (e.key === "ArrowRight") {
+        currentIndex = (currentIndex + 1) % currentImages.length;
+    }
+
+    if (e.key === "ArrowLeft") {
+        currentIndex = (currentIndex - 1 + currentImages.length) % currentImages.length;
+    }
+
+    if (e.key === "Escape") {
+        lightbox.classList.remove("active");
+        return;
+    }
+
+    lightboxImg.src = currentImages[currentIndex];
+});
+
+lightbox.onclick = () => {
+    lightbox.classList.remove("active");
+};
+
+</script>
+
+</body>
+</html>

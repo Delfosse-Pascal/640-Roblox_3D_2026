@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>(function(){try{var t=localStorage.getItem('bb_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecteur — Atelier Pascal</title>
+<link rel="canonical" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/">
+<link rel="icon" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/favicondepascal.png" type="image/png">
+<link rel="icon" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/favicondepascal.ico" type="image/x-icon">
+<link rel="stylesheet" type="text/css" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/style.css">
+<script src="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/script.js"></script>
+<link rel="stylesheet" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/basedusite.css">
+<link rel="stylesheet" href="../assets/styles.css">
+<meta name="bb-depth" content="1">
+<style>
+  body.player-body { padding: 14px; }
+  .controls-row { display: flex; gap: 8px; justify-content: center; margin: 10px 0; flex-wrap: wrap; }
+  .controls-row button {
+    background: var(--accent); color: #2b1a0a; border: none;
+    padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer;
+  }
+  .controls-row button:hover { background: var(--accent-2); color: #fff; }
+  audio#mainPlayer { width: 100%; margin-top: 8px; }
+  .now { text-align: center; margin: 8px 0; font-weight: 700; color: var(--accent-2); }
+</style>
+
+    <script src="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/menu.js" defer></script>
+</head>
+<body class="player-body">
+<div class="player-page">
+  <h1>Lecteur musical</h1>
+  <p class="center">Cette fenêtre reste ouverte pendant la navigation pour assurer la lecture continue.</p>
+  <audio id="mainPlayer" controls preload="metadata"></audio>
+  <div class="controls-row">
+    <button id="prevBtn" type="button">&#9664; Préc.</button>
+    <button id="playBtn" type="button">Lecture / Pause</button>
+    <button id="nextBtn" type="button">Suiv. &#9654;</button>
+    <button id="shuffleBtn" type="button">Aléatoire</button>
+    <button id="loopBtn" type="button">Boucle</button>
+  </div>
+  <div class="now" id="nowPlaying">—</div>
+  <ul class="playlist" id="playlist"></ul>
+</div>
+
+<script>
+(function(){
+  var TRACKS = [
+    { name: 'Musique (1).mp3', size: 757387 },
+    { name: 'Musique (2).mp3', size: 8839903 },
+    { name: 'Musique (3).mp3', size: 8071903 },
+    { name: 'Musique (4).mp3', size: 4505395 },
+    { name: 'Musique (5).mp3', size: 11284941 },
+    { name: 'Musique (6).mp3', size: 2293489 },
+    { name: 'Musique (7).mp3', size: 15317458 }
+  ];
+  var audio = document.getElementById('mainPlayer');
+  var listEl = document.getElementById('playlist');
+  var nowEl = document.getElementById('nowPlaying');
+  var idx = 0, shuffle = false, loop = false;
+
+  function fmtSize(b){ return b > 1048576 ? (b/1048576).toFixed(1)+' Mo' : (b/1024).toFixed(0)+' Ko'; }
+  function render() {
+    listEl.innerHTML = '';
+    TRACKS.forEach(function(t, i){
+      var li = document.createElement('li');
+      if (i === idx) li.className = 'current';
+      var span = document.createElement('span');
+      span.textContent = (i+1) + '. ' + t.name + '  (' + fmtSize(t.size) + ')';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'Jouer';
+      btn.addEventListener('click', function(){ play(i); });
+      li.appendChild(span);
+      li.appendChild(btn);
+      listEl.appendChild(li);
+    });
+  }
+  function play(i){
+    idx = i;
+    var t = TRACKS[idx];
+    audio.src = encodeURI(t.name);
+    audio.play().catch(function(){});
+    nowEl.textContent = '♪ ' + t.name;
+    render();
+  }
+  function next(){
+    if (shuffle) idx = Math.floor(Math.random() * TRACKS.length);
+    else idx = (idx + 1) % TRACKS.length;
+    play(idx);
+  }
+  function prev(){
+    idx = (idx - 1 + TRACKS.length) % TRACKS.length;
+    play(idx);
+  }
+  audio.addEventListener('ended', function(){
+    if (loop) { audio.currentTime = 0; audio.play(); }
+    else next();
+  });
+  document.getElementById('nextBtn').addEventListener('click', next);
+  document.getElementById('prevBtn').addEventListener('click', prev);
+  document.getElementById('playBtn').addEventListener('click', function(){
+    if (audio.paused) audio.play(); else audio.pause();
+  });
+  document.getElementById('shuffleBtn').addEventListener('click', function(){
+    shuffle = !shuffle;
+    this.style.background = shuffle ? '#ff5b6e' : '';
+    this.style.color = shuffle ? '#fff' : '';
+  });
+  document.getElementById('loopBtn').addEventListener('click', function(){
+    loop = !loop;
+    this.style.background = loop ? '#6cf080' : '';
+  });
+
+  render();
+  audio.src = encodeURI(TRACKS[0].name);
+  nowEl.textContent = '♪ ' + TRACKS[0].name + ' (prêt)';
+})();
+</script>
+</body>
+</html>

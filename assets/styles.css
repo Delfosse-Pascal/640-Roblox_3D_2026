@@ -1,0 +1,518 @@
+/* ============================================================
+   Atelier Pascal — Galerie Roblox 3D 2026
+   Style local offline-first. Charte : bois clair, brun, crème, graphite.
+   Charge APRÈS le CDN basedusite.css → écrase avec spécificité + !important.
+   ============================================================ */
+
+:root {
+  --c-bois:        #c69b6d;
+  --c-bois-clair:  #e7caa6;
+  --c-brun:        #5a3a1f;
+  --c-brun-fonce:  #2b1a0a;
+  --c-creme:       #f6ecd9;
+  --c-creme-pale:  #fbf5e6;
+  --c-graphite:    #2c2c30;
+  --c-graphite-c:  #3a3a40;
+  --c-veine:       rgba(90, 58, 31, 0.18);
+  --c-copeau:      rgba(198, 155, 109, 0.25);
+
+  --bg:        var(--c-creme);
+  --bg-pale:   var(--c-creme-pale);
+  --fg:        var(--c-brun-fonce);
+  --fg-soft:   var(--c-brun);
+  --accent:    var(--c-bois);
+  --accent-2:  var(--c-brun);
+  --card-bg:   #ffffffcc;
+  --shadow:    0 4px 14px rgba(43, 26, 10, 0.18);
+  --shadow-h:  0 8px 22px rgba(43, 26, 10, 0.28);
+
+  --font-app: "Pinyon Script", "Brush Script MT", "Lucida Handwriting", cursive;
+  --font-ui:  system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --tile-radius: 14px;
+  --gap: 16px;
+}
+
+:root[data-theme="dark"] {
+  --bg:        var(--c-graphite);
+  --bg-pale:   var(--c-graphite-c);
+  --fg:        var(--c-creme-pale);
+  --fg-soft:   var(--c-bois-clair);
+  --accent:    var(--c-bois-clair);
+  --accent-2:  var(--c-bois);
+  --card-bg:   #1f1f23cc;
+  --shadow:    0 4px 14px rgba(0,0,0,0.55);
+  --shadow-h:  0 8px 22px rgba(0,0,0,0.75);
+}
+
+/* ----- Reset doux ----- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  min-height: 100%;
+}
+
+body {
+  background-image:
+    radial-gradient(at 20% 0%, var(--c-copeau) 0px, transparent 220px),
+    radial-gradient(at 80% 100%, var(--c-veine) 0px, transparent 260px),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-pale) 100%);
+  background-attachment: fixed;
+  font-family: var(--font-ui);
+}
+
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+img { max-width: 100%; display: block; }
+
+/* ============================================================
+   HEADER — empile : social-menu (body), nav.menu (CDN), toolbar
+   Forçage à grand renfort de !important pour battre basedusite.css
+   ============================================================ */
+
+body > nav.social-menu {
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+  margin: 8px 0 0 0 !important;
+  padding: 0 !important;
+  float: none !important;
+  clear: both !important;
+  background: transparent !important;
+}
+body > nav.social-menu ul {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  margin: 0 auto !important;
+  padding: 6px 12px !important;
+  list-style: none !important;
+  background: var(--card-bg) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--shadow) !important;
+}
+body > nav.social-menu li { list-style: none !important; float: none !important; }
+body > nav.social-menu a {
+  color: var(--fg) !important;
+  font-weight: 600 !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  transition: background .15s ease, color .15s ease !important;
+}
+body > nav.social-menu a:hover {
+  background: var(--accent) !important;
+  color: var(--c-brun-fonce) !important;
+  text-decoration: none !important;
+}
+
+/* HEADER conteneur — clé : flex-direction column pour empiler menu.js + toolbar */
+body > header.bb-header {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 0 0 100% !important;
+  float: none !important;
+  clear: both !important;
+  gap: 14px !important;
+  padding: 14px 12px 18px 12px !important;
+  margin: 12px 0 18px 0 !important;
+  background: linear-gradient(180deg, var(--bg-pale), var(--bg)) !important;
+  border-top: 2px solid var(--accent) !important;
+  border-bottom: 2px solid var(--accent) !important;
+  box-shadow: var(--shadow) !important;
+  position: relative !important;
+}
+
+/* nav.menu injecté par menu.js du CDN */
+body > header.bb-header nav.menu,
+body > header.bb-header nav.menu > ul,
+body > header.bb-header .toolbar {
+  margin: 0 auto !important;
+  float: none !important;
+  display: flex !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  width: auto !important;
+  max-width: 100% !important;
+}
+body > header.bb-header nav.menu {
+  width: 100% !important;
+}
+body > header.bb-header nav.menu > ul {
+  list-style: none !important;
+  padding: 6px 12px !important;
+  gap: 10px !important;
+  background: var(--card-bg) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--shadow) !important;
+}
+body > header.bb-header nav.menu > ul > li {
+  list-style: none !important;
+  float: none !important;
+  display: inline-flex !important;
+}
+body > header.bb-header nav.menu a {
+  color: var(--fg) !important;
+  font-weight: 600 !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+}
+body > header.bb-header nav.menu a:hover {
+  background: var(--accent) !important;
+  color: var(--c-brun-fonce) !important;
+  text-decoration: none !important;
+}
+
+/* TOOLBAR : 4 boutons sur UNE ligne centrée */
+body > header.bb-header .toolbar {
+  gap: 12px !important;
+  padding: 8px 14px !important;
+  background: var(--card-bg) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow) !important;
+}
+body > header.bb-header .toolbar button {
+  appearance: none !important;
+  border: 2px solid var(--accent) !important;
+  background: var(--bg-pale) !important;
+  color: var(--fg) !important;
+  font-family: var(--font-ui) !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  padding: 8px 16px !important;
+  border-radius: 10px !important;
+  cursor: pointer !important;
+  transition: transform .12s ease, background .15s ease, color .15s ease, box-shadow .15s ease !important;
+  box-shadow: 0 2px 0 var(--accent-2) !important;
+}
+body > header.bb-header .toolbar button:hover {
+  background: var(--accent) !important;
+  color: var(--c-brun-fonce) !important;
+  transform: translateY(-1px) !important;
+}
+body > header.bb-header .toolbar button:active {
+  transform: translateY(1px) !important;
+  box-shadow: 0 1px 0 var(--accent-2) !important;
+}
+body > header.bb-header .toolbar button:focus-visible {
+  outline: 3px solid var(--accent-2) !important;
+  outline-offset: 2px !important;
+}
+
+/* Titre hero général */
+.hero {
+  text-align: center;
+  padding: 18px 20px 6px 20px;
+  margin: 0 auto 20px auto;
+  max-width: 1080px;
+}
+.hero h1 {
+  font-family: var(--font-app);
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  margin: 0 0 8px 0;
+  color: var(--accent-2);
+  text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+}
+:root[data-theme="dark"] .hero h1 { text-shadow: 0 1px 0 rgba(0,0,0,0.6); }
+.hero p {
+  font-size: 1.05rem;
+  color: var(--fg-soft);
+  max-width: 760px;
+  margin: 0 auto;
+}
+.hero .lead {
+  background: var(--card-bg);
+  border-left: 4px solid var(--accent);
+  padding: 12px 16px;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  margin-top: 12px;
+  font-size: 0.98rem;
+}
+
+/* Bouton musique multicolore animé (racine) */
+.music-cta {
+  display: inline-block;
+  margin: 20px auto;
+  padding: 14px 32px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: linear-gradient(90deg,
+    #ff5b6e, #ffae3a, #ffe34a, #6cf080, #5ad9ff, #a978ff, #ff5b6e);
+  background-size: 300% 300%;
+  animation: musicRainbow 6s linear infinite;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+.music-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,0.35); }
+@keyframes musicRainbow {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+.center { text-align: center; }
+
+/* ============================================================
+   GRILLES — média et tuiles
+   ============================================================ */
+
+main { max-width: 1280px; margin: 0 auto; padding: 8px 16px 40px 16px; }
+
+.grid-media {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--gap);
+  align-items: stretch;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: var(--tile-radius);
+  padding: 10px;
+  box-shadow: var(--shadow);
+  transition: transform .18s ease, box-shadow .18s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-h); }
+.card .thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  cursor: zoom-in;
+  background: var(--bg-pale);
+}
+.card .meta {
+  font-size: 0.82rem;
+  color: var(--fg-soft);
+  line-height: 1.25;
+  word-break: break-word;
+}
+.card .meta .name { font-weight: 700; color: var(--fg); display: block; }
+
+/* Tuiles racine — formes variées */
+.grid-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 22px;
+  margin-top: 14px;
+}
+.tile {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 200px;
+  padding: 14px;
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.1rem;
+  text-align: center;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.55);
+  background: var(--accent-2);
+  background-size: cover;
+  background-position: center;
+  box-shadow: var(--shadow);
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+  overflow: hidden;
+}
+.tile::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.55) 100%);
+  pointer-events: none;
+}
+.tile span { position: relative; z-index: 1; }
+.tile:hover { transform: translateY(-4px) scale(1.02); box-shadow: var(--shadow-h); filter: saturate(1.1); }
+
+.tile.shape-round    { clip-path: circle(48% at 50% 50%); }
+.tile.shape-square   { border-radius: 6px; }
+.tile.shape-rect     { border-radius: 14px; aspect-ratio: 16/9; }
+.tile.shape-diamond  { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.tile.shape-trapeze  { clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%); }
+.tile.shape-hex      { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+
+/* ============================================================
+   PAGINATION
+   ============================================================ */
+.pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 12px 0;
+}
+.pager a, .pager span {
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--card-bg);
+  color: var(--fg);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--accent);
+}
+.pager a:hover { background: var(--accent); color: var(--c-brun-fonce); text-decoration: none; }
+.pager .current { background: var(--accent); color: var(--c-brun-fonce); }
+
+/* ============================================================
+   LIGHTBOX
+   ============================================================ */
+.lightbox {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.92);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  flex-direction: column;
+  padding: 20px;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 92vw;
+  max-height: 80vh;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+  background: #111;
+}
+.lightbox .lb-info {
+  color: #eee;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  margin-top: 12px;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+}
+.lightbox .lb-close,
+.lightbox .lb-prev,
+.lightbox .lb-next {
+  position: absolute;
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  border: 2px solid rgba(255,255,255,0.4);
+  padding: 10px 16px;
+  font-size: 1.4rem;
+  border-radius: 50%;
+  cursor: pointer;
+  user-select: none;
+  transition: background .15s ease;
+  width: 52px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+}
+.lightbox .lb-close { top: 16px; right: 16px; }
+.lightbox .lb-prev  { left: 16px; top: 50%; transform: translateY(-50%); }
+.lightbox .lb-next  { right: 16px; top: 50%; transform: translateY(-50%); }
+.lightbox button:hover { background: rgba(255,255,255,0.28); }
+
+/* ============================================================
+   AUDIO / VIDÉO
+   ============================================================ */
+.card audio, .card video {
+  width: 100%;
+  margin-top: 4px;
+}
+audio { width: 100%; }
+
+.player-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+.player-page h1 {
+  font-family: var(--font-app);
+  text-align: center;
+  color: var(--accent-2);
+  font-size: 2.2rem;
+  margin: 8px 0 12px 0;
+}
+.playlist { list-style: none; padding: 0; margin: 14px 0; }
+.playlist li {
+  background: var(--card-bg);
+  margin: 6px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow);
+}
+.playlist li.current { border-left: 4px solid var(--accent); background: var(--bg-pale); }
+.playlist li button {
+  border: none;
+  background: var(--accent);
+  color: #2b1a0a;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+/* ============================================================
+   PETITES UTILS
+   ============================================================ */
+.section-title {
+  font-family: var(--font-app);
+  font-size: 2rem;
+  text-align: center;
+  margin: 14px 0 8px 0;
+  color: var(--accent-2);
+}
+.note {
+  background: var(--card-bg);
+  border-left: 4px solid var(--accent);
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin: 14px auto;
+  max-width: 900px;
+  box-shadow: var(--shadow);
+}
+
+.crumbs {
+  text-align: center;
+  margin: 8px 0 6px 0;
+  font-size: 0.95rem;
+  color: var(--fg-soft);
+}
+.crumbs a { font-weight: 600; }
+
+/* Cible spécifique : variation hero par page (overrides légers possibles inline) */
+.hero.variant-wood   { background: linear-gradient(120deg, var(--c-bois-clair), var(--c-creme)); border-radius: 14px; padding-bottom: 18px; }
+.hero.variant-tools  { background: linear-gradient(120deg, var(--c-creme-pale), var(--c-bois)); border-radius: 14px; padding-bottom: 18px; }
+.hero.variant-plans  { background: repeating-linear-gradient(45deg, var(--c-creme) 0 14px, var(--c-creme-pale) 14px 28px); border-radius: 14px; padding-bottom: 18px; }
+.hero.variant-veines { background: linear-gradient(180deg, var(--c-creme), var(--c-bois-clair)); border-radius: 14px; padding-bottom: 18px; }
+.hero.variant-dark   { background: linear-gradient(120deg, #3a2a18, #5a3a1f); color: var(--c-creme-pale); border-radius: 14px; padding-bottom: 18px; }
+.hero.variant-dark h1 { color: var(--c-creme-pale); }
+.hero.variant-dark p  { color: var(--c-creme); }
+
+/* Animations */
+@media (prefers-reduced-motion: no-preference) {
+  .card, .tile { animation: fadeIn .35s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+
+/* Responsive */
+@media (max-width: 540px) {
+  body > header.bb-header .toolbar button { padding: 6px 10px !important; font-size: 0.85rem !important; }
+  .hero h1 { font-size: 1.8rem; }
+}

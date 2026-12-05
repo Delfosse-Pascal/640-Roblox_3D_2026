@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Galerie Pascal Ultra</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #111;
+    color: #fff;
+    text-align: center;
+}
+
+.menu {
+    padding: 20px;
+}
+.menu button {
+    padding: 10px 15px;
+    margin: 5px;
+    border: none;
+    background: #444;
+    color: #fff;
+    cursor: pointer;
+}
+.menu button:hover {
+    background: #777;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    padding: 10px;
+}
+
+.item {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeIn 0.5s forwards;
+}
+
+.item img {
+    width: 100%;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+.item img:hover {
+    transform: scale(1.05);
+}
+
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.lightbox {
+    display: none;
+    position: fixed;
+    top:0; left:0;
+    width:100%;
+    height:100%;
+    background: rgba(0,0,0,0.95);
+    justify-content: center;
+    align-items: center;
+}
+
+.lightbox img {
+    max-width: 90%;
+    max-height: 90%;
+}
+
+.lightbox.active {
+    display: flex;
+}
+function renderGallery() {
+    gallery.innerHTML = "";
+    loaded = 0;
+    loadFilteredBatch();
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>Galerie</h1>
+
+<div class="menu" id="menu"></div>
+<div class="gallery" id="gallery"></div>
+
+<div class="lightbox" id="lightbox">
+    <a href="https://lestoilesdepascal.be" target="_blank">
+        <img id="lightbox-img">
+    </a>
+</div>
+
+<script>
+
+// CONFIG
+const totalTiroirs = 07;   // adapte si besoin
+const totalImages = 100;
+const batchSize = 100;   // adapte si besoin le nombre d'image
+
+// GENERATION AUTOMATIQUE DES TIROIRS
+const dossiers = {};
+
+for (let t = 1; t <= totalTiroirs; t++) {
+    let num = String(t).padStart(2, '0'); // tiroir01
+    dossiers["Tiroir " + t] = "tiroir" + num;
+}
+
+// VARIABLES
+let allImages = [];
+let currentFilter = "all";
+let loaded = 0;
+
+let currentImages = [];
+let currentIndex = 0;
+
+// MENU
+const menu = document.getElementById("menu");
+
+let btnAll = document.createElement("button");
+btnAll.innerText = "Tout";
+btnAll.onclick = () => filter("all");
+menu.appendChild(btnAll);
+
+for (let nom in dossiers) {
+    let btn = document.createElement("button");
+    btn.innerText = nom;
+    btn.onclick = () => filter(dossiers[nom]);
+    menu.appendChild(btn);
+}
+
+// PREPARATION IMAGES (ANTI LIENS CASSÉS)
+for (let dossier in dossiers) {
+
+    for (let i = 1; i <= totalImages; i++) {
+
+        let num = String(i).padStart(3, '0');
+        let path = dossiers[dossier] + "/" + num + ".webp";
+
+        let testImg = new Image();
+
+        testImg.onload = () => {
+            allImages.push({
+                src: path,
+                cat: dossiers[dossier]
+            });
+
+            // recharge si on est sur ce tiroir
+            if (currentFilter === "all" || currentFilter === dossiers[dossier]) {
+                renderGallery();
+            }
+        };
+
+        testImg.onerror = () => {
+            // image inexistante → ignorée
+        };
+
+        testImg.src = path;
+    }
+}
+
+// GALERIE
+const gallery = document.getElementById("gallery");
+
+function loadFilteredBatch() {
+
+    let filtered = allImages.filter(img =>
+        currentFilter === "all" || img.cat === currentFilter
+    );
+
+    let slice = filtered.slice(loaded, loaded + batchSize);
+
+    slice.forEach(imgData => {
+
+        let div = document.createElement("div");
+        div.className = "item";
+
+        let img = document.createElement("img");
+        img.src = imgData.src;
+        img.loading = "lazy";
+
+        img.onclick = () => openLightbox(filtered, imgData.src);
+
+        div.appendChild(img);
+        gallery.appendChild(div);
+    });
+
+    loaded += batchSize;
+}
+
+// INIT
+loadFilteredBatch();
+
+// SCROLL
+window.addEventListener("scroll", () => {
+    if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 200) {
+        loadFilteredBatch();
+    }
+});
+
+// FILTRE
+function filter(cat) {
+    currentFilter = cat;
+    loaded = 0;
+    gallery.innerHTML = "";
+    loadFilteredBatch();
+}
+
+// LIGHTBOX
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightbox-img");
+
+function openLightbox(filteredList, src) {
+    currentImages = filteredList.map(i => i.src);
+    currentIndex = currentImages.indexOf(src);
+
+    lightbox.classList.add("active");
+    lightboxImg.src = src;
+}
+
+// NAVIGATION
+document.addEventListener("keydown", (e) => {
+
+    if (!lightbox.classList.contains("active")) return;
+
+    if (e.key === "ArrowRight") {
+        currentIndex = (currentIndex + 1) % currentImages.length;
+    }
+
+    if (e.key === "ArrowLeft") {
+        currentIndex = (currentIndex - 1 + currentImages.length) % currentImages.length;
+    }
+
+    if (e.key === "Escape") {
+        lightbox.classList.remove("active");
+        return;
+    }
+
+    lightboxImg.src = currentImages[currentIndex];
+});
+
+// FERMETURE
+lightbox.onclick = () => {
+    lightbox.classList.remove("active");
+};
+
+</script>
+
+</body>
+</html>
